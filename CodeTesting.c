@@ -36,16 +36,6 @@ int Pertanyaan(){
     int poin_akhir = 0;
     int pilihan;
 
-    printf("\n========================================\n");
-    printf("      SURVEY TINGKAT FOMO SISWA\n");
-    printf("========================================\n\n");
-
-    // Add your questions and scoring logic here
-    // For example:
-    // printf("Question 1: ...");
-    // scanf("%d", &poin_tambahan);
-    // poin_akhir += poin_tambahan;
-
     printf("1. Seberapa sering anda ingin membeli barang yang sama ketika setelah melihat teman-teman anda membeli barang itu? \n");
     printf ("Pilihlah 1-4 \n");
     printf ("[1 = tidak pernah, 2 = jarang, 3 = kadang kadang, 4 = sering]: ");
