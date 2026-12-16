@@ -335,7 +335,7 @@ int main() {
         printf("Anda dikategorikan FOMO Ringan\n");
     } 
     else if (poin_akhir <= 45) {
-        printf("Anda Terverifikasi FOMO sedang\n");
+        printf("Anda Terverifikasi FOMO Sedang\n");
     }
     else if (poin_akhir <= 60) {
         printf("Anda Terverifikasi FOMO Brutal\n");
