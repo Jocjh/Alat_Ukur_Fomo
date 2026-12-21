@@ -6,6 +6,7 @@
 
 struct Responden {
     char nama[25];
+    char nim[20];
     int umur;
     char gender[10];
     int jawaban[JUMLAH_SOAL];
@@ -16,7 +17,8 @@ struct Responden {
 /* Bersihkan sisa enter / input nyangkut di keyboard */
 void bersihkanBuffer() {
     int c;
-    while ((c = getchar()) != '\n' && c != EOF) {
+    while ((c = getchar()) != '\n' && c != EOF) { 
+        // do nothing, just consume the characters
     }
 }
 
@@ -72,8 +74,9 @@ void simpanKeFileTxt(struct Responden data[], int jumlah) {
 
     fprintf(fp, "jumlah responden = %d\n", jumlah);
     for (i = 0; i < jumlah; i++) {
-        fprintf(fp, "%s | %d | %s | %d | %s",
+        fprintf(fp, "%s | %s | %d | %s | %d | %s",
                 data[i].nama,
+                data[i].nim,
                 data[i].umur,
                 data[i].gender,
                 data[i].totalSkor,
@@ -108,8 +111,9 @@ int bacaDariFileTxt(struct Responden data[]) {
     }
 
     for (i = 0; i < jumlah; i++) {
-        fscanf(fp, " %24[^|] | %d | %9[^|] | %d | %29[^|]",
+        fscanf(fp, " %24[^|] | %19[^|] | %d | %9[^|] | %d | %29[^|]",
                data[i].nama,
+               data[i].nim,
                &data[i].umur,
                data[i].gender,
                &data[i].totalSkor,
@@ -118,6 +122,11 @@ int bacaDariFileTxt(struct Responden data[]) {
         int lenNama = strlen(data[i].nama);
         while (lenNama > 0 && data[i].nama[lenNama - 1] == ' ') {
             data[i].nama[--lenNama] = '\0';
+        }
+
+        int lenNim = strlen(data[i].nim);
+        while (lenNim > 0 && data[i].nim[lenNim - 1] == ' ') {
+            data[i].nim[--lenNim] = '\0';
         }
 
         int lenGender = strlen(data[i].gender);
@@ -217,6 +226,11 @@ void screening(struct Responden data[], int *jumlah) {
         }
     }
 
+    /* Input NIM */
+    printf("NIM: ");
+    scanf("%19s", baru.nim);
+    bersihkanBuffer();
+
     /* Input umur 1 - 100 */
     while (1) {
         printf("Age (1-100): ");
@@ -270,6 +284,7 @@ void viewData(struct Responden data[], int jumlah) {
 
     for (i = 0; i < jumlah; i++) {
         printf("Name           : %s\n", data[i].nama);
+        printf("NIM            : %s\n", data[i].nim);
         printf("Age            : %d\n", data[i].umur);
         printf("Gender         : %s\n", data[i].gender);
         printf("Responses      : ");
@@ -311,7 +326,7 @@ void exportData(struct Responden data[], int jumlah) {
     }
 
     /* Header CSV */
-    fprintf(fp, "Name,Age,Gender");
+    fprintf(fp, "Name,NIM,Age,Gender");
     for (j = 1; j <= JUMLAH_SOAL; j++) {
         fprintf(fp, ",Q%d", j);
     }
@@ -319,7 +334,7 @@ void exportData(struct Responden data[], int jumlah) {
 
     /* Isi data */
     for (i = 0; i < jumlah; i++) {
-        fprintf(fp, "%s,%d,%s", data[i].nama, data[i].umur, data[i].gender);
+        fprintf(fp, "%s,%s,%d,%s", data[i].nama, data[i].nim, data[i].umur, data[i].gender);
         for (j = 0; j < JUMLAH_SOAL; j++) {
             fprintf(fp, ",%d", data[i].jawaban[j]);
         }
