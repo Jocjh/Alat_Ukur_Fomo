@@ -49,6 +49,89 @@ void bubbleSortNama(struct Responden data[], int jumlah) {
     }
 }
 
+/* Bubble sort berdasarkan umur ascending */
+void bubbleSortUmur(struct Responden data[], int jumlah) {
+    int i, j;
+    struct Responden sementara;
+
+    for (i = 0; i < jumlah - 1; i++) {
+        for (j = 0; j < jumlah - 1 - i; j++) {
+            if (data[j].umur > data[j + 1].umur) {
+                sementara = data[j];
+                data[j] = data[j + 1];
+                data[j + 1] = sementara;
+            }
+        }
+    }
+}
+
+/* Fitur searching: cari responden berdasarkan nama atau NIM */
+void searchData(struct Responden data[], int jumlah) {
+    int pilihan = 0;
+    char kataCari[30];
+    int i, j, ketemu = 0;
+
+    if (jumlah == 0) {
+        printf("\nNo Data\n");
+        return;
+    }
+
+    printf("\nSearch by:\n");
+    printf("1. Name\n");
+    printf("2. NIM\n");
+    printf("Your choice: ");
+    if (scanf("%d", &pilihan) != 1) {
+        bersihkanBuffer();
+        printf("Invalid input.\n");
+        return;
+    }
+    bersihkanBuffer();
+
+    if (pilihan == 1) {
+        printf("Masukkan Nama yang dicari: ");
+        if (fgets(kataCari, sizeof(kataCari), stdin) == NULL) {
+            return;
+        }
+        size_t len = strlen(kataCari);
+        if (len > 0 && kataCari[len - 1] == '\n') {
+            kataCari[len - 1] = '\0';
+        }
+    } else if (pilihan == 2) {
+        printf("Masukkan NIM yang dicari: ");
+        scanf("%19s", kataCari);
+        bersihkanBuffer();
+    } else {
+        printf("Invalid choice.\n");
+        return;
+    }
+
+    for (i = 0; i < jumlah; i++) {
+        if ((pilihan == 1 && strcmp(data[i].nama, kataCari) == 0) ||
+            (pilihan == 2 && strcmp(data[i].nim, kataCari) == 0)) {
+            if (ketemu == 0) {
+                printf("\nData ditemukan!\n");
+            }
+            ketemu = 1;
+            printf("Name           : %s\n", data[i].nama);
+            printf("NIM            : %s\n", data[i].nim);
+            printf("Age            : %d\n", data[i].umur);
+            printf("Gender         : %s\n", data[i].gender);
+            printf("Responses      : ");
+            for (j = 0; j < JUMLAH_SOAL; j++) {
+                printf("Q%d=%d ", j + 1, data[i].jawaban[j]);
+            }
+            printf("\n");
+            printf("Total Score    : %d\n", data[i].totalSkor);
+            printf("Interpretation : %s\n", data[i].interpretasi);
+            printf("--------------------------------------------------------------------\n");
+        }
+    }
+
+    if (ketemu == 0) {
+        printf("\nData tidak ditemukan!\n");
+    }
+}
+
 /* Tentukan interpretasi FOMO dari total skor (15 - 60) */
 void hitungInterpretasi(int skor, char hasil[]) {
     if (skor <= 15) {
@@ -216,8 +299,15 @@ void screening(struct Responden data[], int *jumlah) {
     /* Input nama unik (case-sensitive) */
     while (1) {
         printf("Name (max 20 characters): ");
-        scanf("%20s", baru.nama);
-        bersihkanBuffer();
+        if (fgets(baru.nama, 21, stdin) == NULL) {
+            return;
+        }
+        size_t len = strlen(baru.nama);
+        if (len > 0 && baru.nama[len - 1] == '\n') {
+            baru.nama[len - 1] = '\0';
+        } else {
+            bersihkanBuffer();
+        }
 
         if (cariNama(data, *jumlah, baru.nama) != -1) {
             printf("Name already exists! Please input another name.\n");
@@ -270,17 +360,38 @@ void screening(struct Responden data[], int *jumlah) {
 /* Fitur 2: View Data */
 void viewData(struct Responden data[], int jumlah) {
     int i, j;
+    int sortBy = 0;
 
     if (jumlah == 0) {
         printf("\nNo Data\n");
         return;
     }
 
-    bubbleSortNama(data, jumlah);
+    printf("\nSort by:\n");
+    printf("1. Name (A-Z)\n");
+    printf("2. Age (Ascending)\n");
+    printf("Your choice: ");
+    if (scanf("%d", &sortBy) != 1) {
+        bersihkanBuffer();
+        printf("Invalid input.\n");
+        return;
+    }
+    bersihkanBuffer();
 
-    printf("\n====================================================================\n");
-    printf("                          DATA RESPONDEN (A-Z)\n");
-    printf("====================================================================\n");
+    if (sortBy == 1) {
+        bubbleSortNama(data, jumlah);
+        printf("\n====================================================================\n");
+        printf("                          DATA RESPONDEN (A-Z)\n");
+        printf("====================================================================\n");
+    } else if (sortBy == 2) {
+        bubbleSortUmur(data, jumlah);
+        printf("\n====================================================================\n");
+        printf("                       DATA RESPONDEN (AGE ASC)\n");
+        printf("====================================================================\n");
+    } else {
+        printf("Invalid choice.\n");
+        return;
+    }
 
     for (i = 0; i < jumlah; i++) {
         printf("Name           : %s\n", data[i].nama);
@@ -355,7 +466,8 @@ int main() {
         printf("1. Screening\n");
         printf("2. View Data\n");
         printf("3. Export Data\n");
-        printf("4. Exit\n");
+        printf("4. Search Data\n");
+        printf("5. Exit\n");
         printf("Your choice: ");
 
         if (scanf("%d", &pilihan) != 1) {
@@ -372,6 +484,8 @@ int main() {
         } else if (pilihan == 3) {
             exportData(daftarData, jumlahData);
         } else if (pilihan == 4) {
+            searchData(daftarData, jumlahData);
+        } else if (pilihan == 5) {
             break;
         } else {
             printf("Invalid choice.\n");
